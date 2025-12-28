@@ -23,7 +23,11 @@ async def command_start_handler(message: Message) -> None:
 async def message_handler(message: Message) -> None:
     try:
         result = await get_agent_answer(message.text)
-        await message.answer(result)
+        if "Agent error" in result:
+            await message.answer("Agent error, please retry.")
+            await message.bot.send_message(chat_id=settings.ADMIN_ID, text=result)
+        else:
+            await message.answer(result)
     except TypeError:
         await message.answer("Nice try! TypeError")
 
