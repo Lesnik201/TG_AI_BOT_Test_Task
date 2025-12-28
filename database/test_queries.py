@@ -1,4 +1,5 @@
-from datetime import datetime, date
+from datetime import datetime
+
 from sqlalchemy import create_engine, select, func, distinct
 from sqlalchemy.orm import sessionmaker
 
@@ -23,7 +24,6 @@ class VideoStats:
         """Сколько видео у креатора вышло в указанный период (включительно)?"""
         # Корректируем end для включения всего дня
         if end.hour == 0 and end.minute == 0 and end.second == 0:
-            from datetime import timedelta
             end = end.replace(hour=23, minute=59, second=59, microsecond=999999)
 
         stmt = select(func.count(Videos.id)).where(

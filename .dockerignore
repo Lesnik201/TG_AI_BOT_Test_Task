@@ -1,0 +1,7 @@
+videos.json
+.venv
+.env
+.idea
+.dockerignore
+.gitignore
+__pycache__/

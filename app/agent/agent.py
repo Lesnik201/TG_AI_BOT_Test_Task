@@ -10,28 +10,30 @@ from config import settings
 def answer_normalize(text: str) -> int:
 
     text_without_dates = re.sub(
-        r'\b\d{1,2}\s+(?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\s+\d{4}\b',
-        '',
-        text
+        r"\b\d{1,2}\s+(?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)\s+\d{4}\b",
+        "",
+        text,
     )
 
-    numbers = re.findall(r'\b\d+\b', text_without_dates)
+    numbers = re.findall(r"\b\d+\b", text_without_dates)
     return numbers[0]
 
 
 async def get_all_tools():
-    """Получение инструментов для работы с PostgreSQL"""
+    """Получение инструментов для работы с PostgreSQL используя postgres-mcp (CLI).
+
+    Запускаем локальный postgres-mcp как subprocess и общаемся с ним через stdio.
+    Передаём `DATABASE_URI` в окружении, который postgres-mcp ожидает.
+    """
+    database_uri = settings.DB_URL
+
     mcp_client = MultiServerMCPClient(
         {
             "postgres": {
-                "command": "npx",
-                "args": ["-y", "mcp-postgres-server"],
+                "command": "postgres-mcp",
+                "args": ["--access-mode=restricted", "--transport=stdio"],
                 "env": {
-                    "PG_HOST": settings.DB_HOST,
-                    "PG_PORT": str(settings.DB_PORT),
-                    "PG_USER": settings.DB_USER,
-                    "PG_PASSWORD": settings.DB_PASSWORD,
-                    "PG_DATABASE": settings.DB_NAME,
+                    "DATABASE_URI": database_uri,
                 },
                 "transport": "stdio",
             },
@@ -41,7 +43,11 @@ async def get_all_tools():
 
 
 async def get_agent_answer(query: str):
+    import os
+
     tools = await get_all_tools()
+
+    # Get Ollama base URL from environment; default to localhost for local development
 
     agent = create_agent(
         model=ChatOllama(model="llama3.1"),  # gpt-oss better
