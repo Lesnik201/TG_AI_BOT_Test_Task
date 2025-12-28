@@ -13,7 +13,7 @@
 ### 1. Клонируйте репозиторий
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Lesnik201/TG_AI_BOT_Test_Task.git
 cd TestTask_Tg_AI_Bot
 ```
 
